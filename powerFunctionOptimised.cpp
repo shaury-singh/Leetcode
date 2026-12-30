@@ -35,12 +35,10 @@ double myPow(double x, int n) {
 }
 
 int main(){
-    vector<double> x = {2.0,2.0,2.1,2.0};
-    vector<int> n = {2,10,3,-2};
+    vector<double> x = {2.0,2.0,2.1,2.0,44,55};
+    vector<int> n = {2,10,3,-2,2,2};
     for (int i=0; i<x.size(); i++){
         cout << myPow(x[i],n[i]) << endl;
-        cout << endl;
-        cout << endl;
     }
     return 0;
 }
