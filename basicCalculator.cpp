@@ -1,34 +1,71 @@
 #include <iostream>
 #include <stack>
+#include <vector>
+#include <string>
 
 using namespace std;
 
-int evaluate(string s, int idx, stack<char> charStack, int result){
-    if (idx == s.length()-1){
-        return result;
+vector<int> returnNum(string s, int idx) {
+    int num = 0;
+    while (idx < s.length() &&
+           s[idx] != '+' && s[idx] != '-' &&
+           s[idx] != '(' && s[idx] != ')' &&
+           s[idx] != ' ') {
+
+        num = num * 10 + (s[idx] - '0');
+        idx++;
     }
-    if (s[idx] == '+'){
-        int out = (charStack.top() - '0') + (s[idx+1]-'0');
-        charStack.pop();
-        charStack.push(static_cast<char>((out + '0')));
-        return evaluate(s,idx+1,charStack,out);
-    }
-    if (s[idx] == '-'){
-        int out = (charStack.top() - '0') - (s[idx+1]-'0');
-        charStack.pop();
-        charStack.push(static_cast<char>((out + '0')));
-        return evaluate(s,idx+1,charStack,out);
-    }
-    if (s[idx] != '+' && s[idx] != '-' && s[idx] != '(' && s[idx] != ')' && s[idx] != ' '){
-        charStack.push(s[idx]);
-        return evaluate(s,idx+1,charStack,result);
-    }
-    return evaluate(s,idx+1,charStack,result);
+    return {num, idx};
 }
 
-int main(){
-    string s = "3+1-5+6-8";
-    stack<char> charStack = {};
-    cout << evaluate(s,0,charStack,0);
+int evaluate(string s, int& idx, stack<int>& numStack) {
+    int result = 0;
+    int sign = 1;
+    while (idx < s.length()) {
+        if (s[idx] == ' ') {
+            idx++;
+        }
+        else if (isdigit(s[idx])) {
+            vector<int> out = returnNum(s, idx);
+            result += sign * out[0];
+            idx = out[1];
+        }
+        else if (s[idx] == '+') {
+            sign = 1;
+            idx++;
+        }
+        else if (s[idx] == '-') {
+            sign = -1;
+            idx++;
+        }
+        else if (s[idx] == '(') {
+            numStack.push(result);
+            numStack.push(sign);
+            idx++;
+            int innerResult = evaluate(s, idx, numStack);
+            int prevSign = numStack.top();
+            numStack.pop();
+            int prevResult = numStack.top();
+            numStack.pop();
+            result = prevResult + prevSign * innerResult;
+            sign = 1;
+        }
+        else if (s[idx] == ')') {
+            idx++;
+            return result;
+        }
+    }
+    return result;
+}
+
+int calculate(string s){
+    stack<int> numStack = {};
+    int idx = 0;
+    return evaluate(s,idx,numStack);
+}
+
+int main() {
+    string s = "5647+(6342-(53-76)+87-(765+(21-53)))";
+    cout << calculate(s);
     return 0;
 }
